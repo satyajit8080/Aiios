@@ -1,0 +1,19 @@
+[Unit]
+Description=AI Enhance FastAPI backend
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/aienhance-backend
+EnvironmentFile=/opt/aienhance-backend/.env
+# --workers 1 is required in Phase 1 (in-memory job store). --proxy-headers so
+# the per-IP rate limiter sees the real client IP behind nginx.
+ExecStart=/opt/aienhance-backend/.venv/bin/uvicorn app.main:app \
+  --host 127.0.0.1 --port 8000 --workers 1 \
+  --proxy-headers --forwarded-allow-ips 127.0.0.1
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
